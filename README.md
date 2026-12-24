@@ -24,9 +24,9 @@ Para consultar una copia interactiva sin servidor, ejecuta `cargo run -- vista` 
 
 La versión estática ejecuta Rust y SQLite en WebAssembly. Funciona sin el servidor de la CLI. IndexedDB conserva el archivo SQLite en el navegador y localStorage guarda la paleta, el nombre y el icono de la aplicación. La web local y Docker siguen usando la base de `data/`. Los dos modos no se sincronizan.
 
-1. Revisa [la guía de publicación segura](docs/SEGURIDAD.md). Sube el código con `.github/workflows/pages.yml` a la rama predeterminada de GitHub. Mantén fuera de Git tus archivos financieros.
+1. Revisa [la guía de publicación segura](docs/SEGURIDAD.md) y mantén fuera de Git tus archivos financieros.
 2. En **Settings → Pages → Build and deployment**, elige **GitHub Actions** como origen.
-3. En **Actions → Finanzas en GitHub Pages**, pulsa **Run workflow** en la rama predeterminada. Repite este paso para publicar actualizaciones.
+3. Sube los cambios con [static.yml](.github/workflows/static.yml) a `main`. Cada push a esa rama inicia el despliegue. Para repetirlo manualmente, elige **Actions → Finanzas en GitHub Pages → Run workflow** y selecciona `main`.
 4. El flujo compila, verifica en Chrome que los datos sobreviven a una recarga y publica los seis archivos de `target/pages/`. Abre el enlace del despliegue.
 
 **Para llevar tus datos al navegador**, crea una copia coherente de la base local con el siguiente comando y selecciona el archivo resultante en **Configuraciones → Datos de este navegador** antes de guardar el primer cambio.
