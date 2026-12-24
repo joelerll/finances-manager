@@ -1,0 +1,7 @@
+{
+  "name": "finanzas-tests",
+  "private": true,
+  "dependencies": {
+    "playwright-core": "1.61.1"
+  }
+}

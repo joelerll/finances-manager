@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gantt · Finanzas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8f7;color:#192522;font:14px/20px "Source Sans 3","Segoe UI",system-ui,sans-serif}main{max-width:1120px;margin:6vh auto;padding:20px}
+header,.row,.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+small,time{color:#5e6965;font-size:13px}h1{font-size:clamp(24px,2.5vw,32px);font-weight:500;letter-spacing:-.02em;margin:8px 0}
+section{background:white;border:1px solid #e1e6e3;border-radius:16px;padding:24px;margin-top:24px}
+.row{padding:16px 0;border-top:1px solid #e1e6e3}.label{width:230px}small{display:block;margin-top:4px}
+.track{flex:1;position:relative;background:linear-gradient(90deg,#e1e6e3 1px,transparent 1px) 0 0/25% 100%;height:36px}
+.bar{position:absolute;min-width:4px;top:6px;height:24px;border-radius:6px;background:#455953}
+.done{background:#006c52}.axis{display:flex;justify-content:space-between;margin:0 70px 16px 246px}
+b,strong{font-weight:500}strong{font-size:28px;color:#006c52}b{font-variant-numeric:tabular-nums}aside{width:54px;text-align:right}
+li{padding:8px 0;line-height:1.6}ol{list-style:none;padding:0}time{font-variant-numeric:tabular-nums;margin-right:12px}
+@media(max-width:700px){main{margin:0;padding:14px}section{padding:14px}.row{flex-wrap:wrap;gap:8px}.track{flex-basis:100%;order:3}.label{width:75%}.axis{margin:0 0 10px}.axis time:nth-child(even){display:none}}
+</style>
+<main><header><div><small>Finanzas · Desarrollo</small><h1>Avance por agente</h1></div><strong id="total">—</strong></header>
+<div id="status" role="status">Sincronizando…</div>
+<section><div id="chart"></div><small>La barra indica el tiempo transcurrido desde el inicio del ticket. Verde indica cierre. Los porcentajes corresponden a hitos registrados por los agentes y cada ticket pesa lo mismo.</small></section>
+<section><b>Actividad reciente</b><ol id="log"></ol></section></main>
+<script>
+const tasks=['Contrato y Gantt','Importación Excel','Motor Rust y CLI','Dashboard web','Integración y pruebas']
+const owners=['Coordinación','Datos','Dominio','Interfaz','Coordinación']
+const get=id=>document.getElementById(id)
+function el(tag,txt='',cls=''){const n=document.createElement(tag);n.className=cls;n.textContent=txt;return n}
+const clock=t=>new Date(t*1000).toLocaleTimeString('es-EC',{hour12:false})
+async function update(){
+ try{
+ const lists=await Promise.all(tasks.map((_,i)=>new Promise((resolve,reject)=>{
+ const script=el('script'), key='F'+(i+1)
+ script.src=(location.protocol==='file:'?'..':'')+'/progress/'+key+'.js?at='+Date.now()
+ script.onload=()=>{script.remove();resolve(window[key].map(([t,p,msg])=>({i,t,p,msg})))}
+ script.onerror=()=>{script.remove();reject()}
+ document.head.append(script)
+ })))
+ const events=lists.flat().sort((a,b)=>b.t-a.t),now=Date.now()/1000
+ const sum=lists.reduce((s,l)=>s+(l.at(-1)?.p||0),0)
+ const start=events.at(-1)?.t||now,end=sum===500?events[0].t:Math.max(now,events[0]?.t||now),length=Math.max(1,end-start)
+ get('total').textContent=(sum/5).toLocaleString('es')+' %'
+ get('status').textContent='Actualizado a las '+clock(now)+' · Cada 2 s'
+ const axis=el('div','','axis')
+ for(let i=0;i<=4;i++)axis.append(el('time',clock(start+i*length/4)))
+ get('chart').replaceChildren(axis)
+ lists.forEach((l,i)=>{
+ const e=l.at(-1),row=el('div','','row'),label=el('div','','label'),track=el('div','','track')
+ label.append(el('b','F'+(i+1)+' · '+tasks[i]),el('small',owners[i]+' · '+(!e?'Pendiente':e.p===100?'Finalizado':'En curso')))
+ if(e){const bar=el('div','','bar'+(e.p===100?' done':''));bar.style.left=(l[0].t-start)/length*100+'%';bar.style.width=((e.p===100?e.t:end)-l[0].t)/length*100+'%';bar.title=e.msg;track.append(bar)}
+ row.append(label,track,el('aside',(e?.p||0)+' %'));get('chart').append(row)
+ })
+ get('log').replaceChildren(...events.map(e=>{const li=el('li');li.append(el('time',clock(e.t)),el('b','F'+(e.i+1)+' · '+owners[e.i]+' · '+e.p+' % '),e.msg);return li}))
+ }catch{get('status').textContent='Sin conexión · Reintentando…'}
+ finally{setTimeout(update,2000)}
+}
+update()
+</script></html>

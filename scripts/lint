@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+
+python3 scripts/check_secrets.py
+python3 scripts/test_secrets.py
+node scripts/check_storage.cjs
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+for file in web/*.js scripts/*.cjs progress/F[1-5].js; do
+    node --check "$file"
+done
+python3 -W error -m py_compile scripts/*.py scripts/avance
+for file in scripts/lint scripts/*.sh tmux.sh; do
+    sh -n "$file"
+done
+if command -v docker >/dev/null 2>&1; then
+    docker compose config --quiet
+    docker build --check .
+else
+    echo 'Docker no está instalado. Se omiten las comprobaciones de Compose y Dockerfile.' >&2
+fi

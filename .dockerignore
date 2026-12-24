@@ -1,0 +1,10 @@
+**
+!Cargo.toml
+!Cargo.lock
+!src/*.rs
+!src/schema.sql
+!web/*.html
+!web/app.js
+!web/style.css
+!progress/F[1-5].js
+!scripts/import_xlsx.py

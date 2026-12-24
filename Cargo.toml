@@ -1,0 +1,13 @@
+[package]
+name = "finanzas"
+version = "0.1.0"
+edition = "2021"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"

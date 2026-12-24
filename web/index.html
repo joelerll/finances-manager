@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finanzas</title>
+<link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2034%2034%22%20aria-hidden%3D%22true%22%3E%3Crect%20width%3D%2234%22%20height%3D%2234%22%20fill%3D%22%23103932%22%20rx%3D%2210%22/%3E%3Cpath%20stroke%3D%22%2377efbb%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%224%22%20d%3D%22M10%2023v-5m7%205V13m7%2010V8%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body id="inicio">
+<header><div class="row">
+<a class="brand" href="#inicio"><img id="appIcon" width="32" height="32" alt=""><span id="appName">Finanzas</span></a>
+<button id="menu" aria-expanded="false" aria-controls="navigation"><i data-icon="menu"></i>Menú</button>
+</div>
+<nav id="navigation" aria-label="Principal">
+<a href="#inicio"><i data-icon="overview"></i>Resumen</a>
+<a href="#anual"><i data-icon="annual"></i>Gráficas anuales</a>
+<a href="#transacciones"><i data-icon="transfer"></i>Transacciones</a>
+<a href="#fijos"><i data-icon="repeat"></i>Gastos fijos</a>
+<a href="#futuros"><i data-icon="future"></i>Gastos futuros</a>
+<a href="#categorias"><i data-icon="tag"></i>Categorías</a>
+<a href="#bancos"><i data-icon="bank"></i>Bancos</a>
+<a href="#casa"><i data-icon="house"></i>Casa</a>
+<a href="#feriados"><i data-icon="calendar"></i>Feriados</a>
+<a href="#configuraciones"><i data-icon="preferences"></i>Configuraciones</a>
+</nav>
+</header>
+<main class="wrap">
+<div class="row heading"><h1 id="pageTitle" tabindex="-1">Resumen mensual</h1>
+<div class="period"><div class="row"><div class="picker row">
+<button id="prev" aria-label="Mes anterior"><i data-icon="left"></i></button>
+<label><i data-icon="calendar"></i><select aria-label="Mes" id="month"></select></label>
+<button id="next" aria-label="Mes siguiente"><i data-icon="right"></i></button>
+</div><button id="newMonth" title="Crear mes" aria-label="Crear mes"><i data-icon="plus"></i></button></div>
+<button id="editPeriod" class="write" hidden><i data-icon="edit"></i>Editar fechas <span id="periodDates"></span></button>
+</div>
+<button hidden id="addProject" class="primary write"><i data-icon="plus"></i>Nuevo proyecto</button>
+<button hidden id="addFixed" class="primary write"><i data-icon="plus"></i>Añadir gasto fijo</button>
+<button hidden id="addHoliday" class="primary write"><i data-icon="plus"></i>Añadir feriado</button>
+<button hidden id="addBank" class="primary write"><i data-icon="plus"></i>Añadir banco</button><button id="add" disabled class="primary"><i data-icon="plus"></i>Nueva transacción</button></div>
+<p id="error" role="alert"></p>
+<div id="annual" hidden>
+<div class="annualControls">
+<label>Año contable<select id="annualYear"></select></label>
+<label>Ver por<select id="annualUnit"><option value="month">Mes</option><option value="week">Semana</option><option value="day">Día</option></select></label>
+<label id="annualMonthLabel" hidden>Mes<select id="annualMonth"></select></label>
+</div>
+<div id="annualSummary"></div>
+<section>
+<div class="row"><h2 id="annualHeading">Evolución del gasto</h2><div class="annualLegend"><span>Pagado</span><span>Por pagar y previsto</span></div></div>
+<div id="annualPlot"></div>
+<output id="annualDetail" aria-live="polite"></output>
+</section>
+<section><h2>Composición del gasto</h2><div id="annualSources"></div>
+<p id="annualUndated" hidden></p>
+<p id="annualNotes" class="hint"></p></section>
+</div>
+<section id="preferences" hidden>
+<div id="browserStorage" hidden>
+<h2>Datos de este navegador</h2>
+<p class="hint">Los datos se guardan en este dispositivo. Descarga una copia antes de borrar los datos del sitio. Sin cifrado, tanto la base como las copias son legibles.</p>
+<button class="secondary" id="encryptDatabase" disabled>Cifrar datos y copias</button>
+<button class="secondary" id="lockDatabase" hidden>Bloquear</button>
+<button class="secondary" id="exportDatabase" disabled>Descargar copia SQLite</button>
+<label>Importar una copia propia en una base vacía <input id="importDatabase" type="file" accept=".sqlite3,.db,.finanzas" disabled></label>
+<p id="storageStatus" role="alert"></p>
+</div>
+<form id="identity">
+<h2>Nombre e icono de la aplicación</h2>
+<p class="hint">Estos cambios se guardan en este navegador.</p>
+<div class="identityFields">
+<img id="iconPreview" width="56" height="56" alt="Icono actual">
+<label>Nombre de la aplicación<input id="identityName" maxlength="40" required></label>
+<label>Icono (PNG, JPEG o WebP de hasta 5 MB)<input id="identityFile" type="file" accept="image/png,image/jpeg,image/webp"></label>
+</div>
+<div class="row"><button class="primary" id="saveIdentity">Guardar cambios</button><button type="button" id="resetIdentity">Restablecer</button></div>
+<p role="status" id="identityStatus"></p>
+</form>
+<div id="palettes">
+<h2>Paleta de colores</h2>
+<p class="hint" id="paletteHint">El cambio se aplica al instante y se guarda en este navegador.</p>
+<div id="paletteOptions"></div>
+</div>
+<div class="row"><h2>IVA</h2><button class="write secondary" id="editVat"><i data-icon="edit"></i>Editar porcentaje</button></div>
+<strong id="vatValue"></strong>
+<p class="hint">Al marcar «Aplica IVA», el monto incluye el impuesto. Las transacciones guardadas conservan el porcentaje que se aplicó en su momento.</p>
+</section>
+<div id="future" hidden></div>
+<div id="fixed" hidden></div>
+<section id="holidays" hidden></section>
+<div id="home" hidden></div>
+<div id="catalog" hidden></div>
+<div id="stats"></div>
+<div class="charts">
+<section><div class="row"><h2>Gastos por día</h2><span id="range"></span></div>
+<div id="bars"></div>
+<div class="row dailySummary"><output id="dayDetail"></output><small id="outsideMonth"></small></div>
+</section>
+<section><div class="row"><h2>Gastos por categoría</h2><a href="#categorias" aria-label="Ver todas las categorías">Ver todas <i data-icon="right"></i></a></div><div id="breakdown"></div></section>
+</div>
+<div id="statements" hidden>
+<div class="row"><h2>Tarjetas por pagar</h2><a href="#bancos">Ver bancos <i data-icon="right"></i></a></div>
+<p class="hint">El saldo usa el importe real del banco. Si falta, se estima con los gastos registrados como pagados.</p>
+<label class="showCards"><input type="checkbox" id="allCards"> Mostrar también canceladas y sin saldo</label>
+<p id="noDebt" hidden>Sin saldos por pagar este mes.</p>
+<p role="status" id="paymentNotice"></p>
+<div id="bankStatements"></div>
+</div>
+<section id="movimientos">
+<div class="row"><h2>Transacciones <small id="count"></small></h2><div class="filters">
+<label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="Buscar movimientos" aria-label="Buscar movimientos"></label>
+<select id="category" aria-label="Categoría"></select>
+<select id="source" aria-label="Cuenta de ahorros o tarjeta"></select>
+<select id="state" aria-label="Estado"><option value="">Todos los estados</option><option value="paid">Pagados</option><option value="pending">Pendientes</option></select>
+</div></div>
+<table aria-label="Transacciones del mes"><thead><tr><th>Nombre</th><th>Fecha</th><th>Categoría</th><th>Método de pago</th><th>Estado</th><th>Monto</th><th aria-label="Acciones"></th></tr></thead><tbody id="list"></tbody></table>
+<p id="empty" hidden>No hay movimientos para esta selección.</p>
+</section>
+</main>
+<dialog id="vaultDialog" aria-labelledby="vaultTitle">
+<form method="dialog">
+<h2 id="vaultTitle"></h2>
+<p>Si pierdes la contraseña, no podrás recuperar los datos cifrados.</p>
+<label>Contraseña <input type="password" id="vaultPassword" required autofocus></label>
+<label id="repeatLabel">Repetir contraseña <input type="password" autocomplete="new-password" id="vaultRepeat" required></label>
+<button value="ok">Continuar</button>
+<button type="button" class="secondary" id="vaultCancel">Cancelar</button>
+</form></dialog>
+<dialog id="editor" aria-labelledby="title">
+<form id="form">
+<div class="row"><h2 id="title"></h2><button type="button" id="close" aria-label="Cerrar"><i data-icon="close"></i></button></div>
+<div id="fields"></div>
+<p role="alert" id="problem"></p>
+<div class="row"><button type="button" id="remove">Eliminar</button><button type="button" id="cancel">Cancelar</button><button class="primary" id="save">Guardar</button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+</body></html>

@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Registra un hito y publica el historial del ticket de forma atómica."""
+import json
+import sys
+import time
+from pathlib import Path
+
+ticket, pct, msg = sys.argv[1:]
+if ticket not in ("F1","F2","F3","F4","F5") or not 0 <= int(pct) <= 100:
+    sys.exit("Uso: scripts/avance F1 50 'Descripción'")
+path = Path(__file__).resolve().parents[1] / "progress" / (ticket + ".js")
+prefix = f"window.{ticket}="
+events = json.loads(path.read_text()[len(prefix):]) if path.exists() else []
+events.append([int(time.time()), int(pct), msg])
+tmp = path.with_suffix(".tmp")
+tmp.write_text(prefix + json.dumps(events, ensure_ascii=False, indent=2) + "\n")
+tmp.replace(path)
